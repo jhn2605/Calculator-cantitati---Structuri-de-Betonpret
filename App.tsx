@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { GoogleGenAI, GenerateContentResponse, Type } from "@google/genai";
+import { SantierPanel } from './santier/SantierPanel';
 
 // =================================================================================
 // 0. AI INITIALIZATION
@@ -1037,6 +1038,7 @@ export default function App() {
     const [selectedElementId, setSelectedElementId] = useState<number | null>(null);
     const [contingencyFactor, setContingencyFactor] = useState(1.05);
     const [prices, setPrices] = useState<PriceData | null>(null);
+    const [tab, setTab] = useState<'calculator' | 'santier'>('calculator');
 
     const handleAddElement = useCallback((newElementData: Omit<StructuralElement, 'id'>) => {
         const newElement: StructuralElement = { ...newElementData, id: Date.now() + Math.random(), };
@@ -1066,7 +1068,18 @@ export default function App() {
                 <p className="mt-2 text-lg text-slate-600">Dezvoltat de ing. Ioan CONSTANTIN</p>
             </header>
 
-            <main className="max-w-[90rem] mx-auto grid grid-cols-1 xl:grid-cols-2 gap-8">
+            <nav className="max-w-[90rem] mx-auto mb-8 flex justify-center gap-2" role="tablist">
+                {([['calculator', 'Calculator cantități'], ['santier', 'Șantier: verificări cu telefonul']] as const).map(([k, label]) => (
+                    <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+                        className={`px-5 py-2 rounded-full font-semibold border transition ${tab === k ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}`}>
+                        {label}
+                    </button>
+                ))}
+            </nav>
+
+            {tab === 'santier' && <SantierPanel />}
+
+            <main className={`max-w-[90rem] mx-auto grid grid-cols-1 xl:grid-cols-2 gap-8 ${tab === 'calculator' ? '' : 'hidden'}`}>
                 <div className="flex flex-col gap-8">
                    <ElementForm onAddElement={handleAddElement} />
                    <SectionCanvas element={selectedElement} />
